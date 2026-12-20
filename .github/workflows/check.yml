@@ -1,0 +1,24 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check skills, links and scripts
+        run: ./scripts/check.sh
+      - name: Install into a scratch repository
+        run: |
+          mkdir -p "$RUNNER_TEMP/demo"
+          ./install.sh "$RUNNER_TEMP/demo"
+          test -f "$RUNNER_TEMP/demo/.claude/skills/spec/SKILL.md"
+          test -f "$RUNNER_TEMP/demo/.claude/agents/reviewer.md"
+          ./install.sh "$RUNNER_TEMP/demo" | grep -q "0 copied"
